@@ -1,0 +1,15 @@
+[Unit]
+Description=Refuse local-network access to selected Docker-published ports
+After=docker.service network-online.target
+Wants=network-online.target
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/default/brainvault-lan-guard
+ExecStart=/usr/local/sbin/brainvault-lan-guard apply
+ExecStop=/usr/local/sbin/brainvault-lan-guard remove
+
+[Install]
+WantedBy=multi-user.target

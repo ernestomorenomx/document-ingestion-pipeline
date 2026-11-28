@@ -1,4 +1,4 @@
-# Task log: Change records CR-002 through CR-018
+# Task log: Change records
 
 | CR | Date | Title | Findings addressed | Status |
 |----|------|-------|-------------------|--------|
@@ -19,5 +19,6 @@
 | CR-016 | 2026-11-08 | n8n published only on the private-network address | BV-F-022 | Verified |
 | CR-017 | 2026-11-08 | Stopped rollback containers removed | BV-F-025 (credentials), hygiene | Verified |
 | CR-018 | 2026-11-08 | Queue claim with lease and extraction classification primitives | BV-F-003, BV-F-013, BV-F-002 (DB side) | Verified (DB only; workflow not migrated) |
+| CR-021 | 2026-11-27 | Local-network access to two published container ports refused; unused web server stopped | BV-F-016, BV-F-024 | Applied; external test pending |
 
 *Table generated from change record files in `docs/operations/changes/`.*
