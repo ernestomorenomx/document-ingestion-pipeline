@@ -1,6 +1,6 @@
 # BV-F-013: `processing_queue` exists but is unused
 
-- Status: OPEN
+- Status: RESOLVED
 - Priority: P2
 - Component: state
 - Aliases: n8n audit H08
@@ -8,8 +8,11 @@
 - Hypothesis (required): the table was designed for claim and retry but never wired in. Disproved if any workflow node writes to it.
 - Impact: lost opportunity; the claim mechanism (BV-F-003) can build on it instead of inventing a queue.
 - Decision: none yet; evolve the existing table.
-- Change record: none yet.
+- Change record: CR-018, CR-019
 - Verification (required to close): rows are created and consumed during a synthetic run.
 
 ## Addendum (2026-11-08)
 CR-018 gave the processing queue lease, retry and error columns and the functions that use them. It still has no producer in the workflow, so the finding stays OPEN.
+
+## Addendum ($(date +0.000000))
+

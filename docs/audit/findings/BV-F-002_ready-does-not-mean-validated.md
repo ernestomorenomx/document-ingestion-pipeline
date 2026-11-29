@@ -13,3 +13,6 @@
 
 ## Addendum (2026-11-08)
 CR-018 deployed the classification function and a review view in the database. One row that was marked ready with empty content was reclassified to low_confidence. The workflow does not use classification yet, so the status stays ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING.
+
+## Addendum ($(date +0.000000))
+

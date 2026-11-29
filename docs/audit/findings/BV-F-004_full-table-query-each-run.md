@@ -10,3 +10,6 @@
 - Decision: none yet beyond "query by hash with an indexed column".
 - Change record: none yet.
 - Verification (required to close): compare query plan and rows read before and after on a synthetic corpus.
+
+## Addendum ($(date +0.000000))
+

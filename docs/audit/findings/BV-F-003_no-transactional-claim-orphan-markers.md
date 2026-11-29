@@ -13,3 +13,6 @@
 
 ## Addendum (2026-11-08)
 CR-018 deployed claim with lease in the database: idempotent enqueue, claim with SKIP LOCKED, completion fenced by lease, classified failure with backoff and quarantine, verified with a concurrent rehearsal. The workflow does not claim work through the queue yet, so the status stays ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING.
+
+## Addendum ($(date +0.000000))
+

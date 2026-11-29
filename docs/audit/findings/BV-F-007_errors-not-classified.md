@@ -10,3 +10,6 @@
 - Decision: directives D9 and D10; TRANSIENT retries with backoff, DETERMINISTIC goes to QUARANTINE, UNKNOWN gets limited retries.
 - Change record: none yet.
 - Verification (required to close): one synthetic fixture per class ends in the expected state with an attempt row.
+
+## Addendum ($(date +0.000000))
+
