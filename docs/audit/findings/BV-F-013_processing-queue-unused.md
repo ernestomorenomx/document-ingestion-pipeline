@@ -14,5 +14,5 @@
 ## Addendum (2026-11-08)
 CR-018 gave the processing queue lease, retry and error columns and the functions that use them. It still has no producer in the workflow, so the finding stays OPEN.
 
-## Addendum ($(date +0.000000))
-
+## Addendum (2026-11-29)
+CR-019 gave the queue a producer and a consumer in the ingestion workflow and verified that rows are created and consumed in a synthetic end-to-end run.

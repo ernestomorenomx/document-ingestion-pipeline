@@ -14,5 +14,5 @@
 ## Addendum (2026-11-08)
 CR-018 deployed claim with lease in the database: idempotent enqueue, claim with SKIP LOCKED, completion fenced by lease, classified failure with backoff and quarantine, verified with a concurrent rehearsal. The workflow does not claim work through the queue yet, so the status stays ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING.
 
-## Addendum ($(date +0.000000))
-
+## Addendum (2026-11-29)
+CR-019 moved the ingestion workflow onto claim with lease. Verified: a rehearsal with six simultaneous executions over the same ten files (ten distinct claims, no duplicate registration) and an end-to-end run in production. Not verified: two concurrent executions inside the orchestrator on one file. The status is unchanged until that run is linked.

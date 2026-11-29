@@ -11,5 +11,5 @@
 - Change record: none yet.
 - Verification (required to close): compare query plan and rows read before and after on a synthetic corpus.
 
-## Addendum ($(date +0.000000))
-
+## Addendum (2026-11-29)
+CR-019 replaced the full-table read with a statement that only touches the candidate hashes. The query plan and the rows read were not measured before and after, so the finding stays OPEN until that comparison is recorded.

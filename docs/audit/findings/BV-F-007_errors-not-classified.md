@@ -11,5 +11,5 @@
 - Change record: none yet.
 - Verification (required to close): one synthetic fixture per class ends in the expected state with an attempt row.
 
-## Addendum ($(date +0.000000))
-
+## Addendum (2026-11-29)
+CR-019 classifies converter errors and records them per task with bounded retries. a corrupt docx left through the error output and was recorded as task queued/1/UNKNOWN with last_error set. Only the conversion step is covered; OCR and write errors still end an execution and rely on the lease. The status is unchanged.
