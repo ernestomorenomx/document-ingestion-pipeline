@@ -10,3 +10,6 @@
 - Decision: none yet; retention window (for example 14 days) to be set after a verified backup.
 - Change record: none yet.
 - Verification (required to close): size and execution count after pruning, plus a successful scheduled run afterwards.
+
+## Addendum (2026-11-29)
+CR-022 compacted the workflow engine database from 14.36 GB to 134.6 MB; the space was free pages, not live data, and live executions were about ten thousand successful ones. The status is unchanged until the file is observed over time and the original file is removed.

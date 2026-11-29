@@ -10,3 +10,6 @@
 - Decision: none yet; options are moving the orchestrator to PostgreSQL or formalizing and testing the separate copy.
 - Change record: none yet.
 - Verification (required to close): a tested restore of the orchestrator from backup copies only.
+
+## Addendum (2026-11-29)
+CR-022 did not change where workflows and credentials are stored. They remain in the engine database file, which is not part of the relational database backup. The status is unchanged.
