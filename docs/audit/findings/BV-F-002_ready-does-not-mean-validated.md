@@ -16,3 +16,6 @@ CR-018 deployed the classification function and a review view in the database. O
 
 ## Addendum (2026-11-29)
 CR-019 makes the final insert of the ingestion workflow compute the status with classify_extraction. a blank PDF ended as low_confidence with empty content and its task done instead of ready. Not covered: partial extraction, which needs page counts from the OCR script (BV-F-005), and a corrupt file that the converter reads as plain text. A local check of the converter library showed that text with a pdf extension converts as plain text; it was not re-checked against the production service. The status is unchanged.
+
+## Addendum (2026-11-29)
+CR-020b makes the status of an OCR result depend on pages read versus pages in the document, so a partial OCR result is no longer stored as ready. Not covered: a file that the converter reads as plain text, and the conversion path without OCR. The status is unchanged.
