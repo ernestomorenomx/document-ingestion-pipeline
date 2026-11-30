@@ -10,3 +10,6 @@
 - Decision: none yet; quality criteria to be defined (MIME, page count, text quality, extractor errors).
 - Change record: none yet.
 - Verification (required to close): synthetic 30-page scan ends PARTIAL or fully processed, never silently ready.
+
+## Addendum (2026-11-29)
+CR-020 replaced the OCR script with a per-page version that reports pages total, read and empty, timeouts, and whether a cap or time budget stopped it, and verified the workflow OCR branch end to end with a synthetic scan (document ready|tesseract|true, task done/1, original archived: yes). The workflow does not use the report yet, so a partial result is still stored as ready: the status stays OPEN, architecture resolved, implementation pending until the follow-up change wires the page counts into the classifier and a synthetic 30-page scan ends partial or fully processed.
