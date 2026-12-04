@@ -8,3 +8,6 @@
 - Rollback: Delete the drop-in file, run systemctl daemon-reload; the ordering reverts the next time Docker starts. Not used.
 - Verification (required): Observed on 2026-11-05: the drop-in exists with exactly those two lines under [Unit]. NOT verified: behaviour across a real server reboot. No reboot has been done since the change.
 - Residual risk: Untested at boot. After= orders Docker after the start of the Tailscale daemon, but that does not by itself guarantee the private-network interface already has its address when Docker tries to publish a port on it, so a race may remain. A planned reboot test (check that the container manager and the workflow engine come up bound to the private address) is needed before this change counts as verified.
+
+## Addendum (2026-12-04)
+The first reboot test after this change found that the workflow engine container failed to start because another container took its fixed internal address first (see CR-024). The ordering change itself held: Docker and Tailscale services, containers, listening ports and the LAN guard rules were identical before and after the reboot, except for that container. The reboot is therefore not yet fully verified.
