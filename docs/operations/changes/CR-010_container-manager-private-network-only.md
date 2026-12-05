@@ -11,3 +11,6 @@
 
 ## Addendum (2026-11-08)
 The rollback container for this change was removed in CR-017 after the live service was verified running and a fresh verified backup existed.
+
+## Addendum (2026-12-05)
+After a failed start at boot, the container manager lost its network and published no ports; it was recreated with the same settings in CR-026.

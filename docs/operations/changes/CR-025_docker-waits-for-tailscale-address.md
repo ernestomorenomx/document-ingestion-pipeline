@@ -9,3 +9,6 @@
 - Rollback: delete the drop-in and the script, then run systemctl daemon-reload. The script does this automatically if a check fails. The previous drop-ins were copied before the change.
 - Verification: systemd shows the pre-start step in the Docker unit; the script ran by hand and saw the address immediately (tailscale0 has an IPv4 address after 0s); Docker and the two containers stayed up. The boot behaviour is NOT verified yet: a third reboot test is pending and will be added as an addendum.
 - Residual risk: the fix addresses the missing address only. If the cause of the lost internal network is something else, the workflow engine may again come up on the default bridge only after a failed start; the next reboot test will show whether it recurs. A container that fails to start for another reason at boot is still not retried.
+
+## Addendum (2026-12-05)
+After a failed start at boot, the container manager lost its network and published no ports; it was recreated with the same settings in CR-026.
