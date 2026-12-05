@@ -12,3 +12,6 @@
 
 ## Addendum (2026-12-05)
 After a failed start at boot, the container manager lost its network and published no ports; it was recreated with the same settings in CR-026.
+
+## Addendum (2026-12-05)
+Reboot test completed. The pre-start step waited 4 seconds for the Tailscale address, the first time the wait was actually needed. Both containers that publish on that address started by themselves, each with a network and its port. Verified from command output. Cause of the earlier lost network after a failed start remains unknown, but it did not recur.

@@ -16,3 +16,6 @@ External connection test, run by the owner from another machine on the local net
 - Earlier attempts the same day are not evidence: the machine was using the server as its exit node, so its connections to the local-network address travelled through the private network and the SSH control port also failed.
 - Open point: the file-sharing log showed local-network requests in the seven days before the change (see Verification). Clients that used that address must use the private-network address.
 - Not covered by this test: the IPv6 path, and persistence of the rules across a full reboot.
+
+## Addendum (2026-12-05)
+After the reboot tests, the LAN guard unit was active and the Docker user chain held the same 3 rules as before. Not re-tested from the LAN side after the reboot, so the external block itself was not re-verified.

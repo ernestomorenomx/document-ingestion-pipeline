@@ -14,3 +14,6 @@ The first reboot test after this change found that the workflow engine container
 
 ## Addendum (2026-12-04)
 The second reboot test showed that ordering Docker after the Tailscale service is not enough: the Tailscale address was not yet assigned when Docker tried to start containers published on it. See CR-025.
+
+## Addendum (2026-12-05)
+Reboot test completed after CR-024, CR-025 and CR-026. Observed in command output after the reboot: the Docker and Tailscale services, the full list of containers, the listening ports and the number of rules in the Docker user chain (3) matched the state before the reboot. The ordering change plus the wait step from CR-025 now give a clean boot.

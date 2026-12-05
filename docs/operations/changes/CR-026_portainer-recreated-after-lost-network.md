@@ -9,3 +9,6 @@
 - Rollback: remove the new container, rename the previous one back, set its restart policy to always and start it. The script does this automatically if a check fails. Note that the previous container is the one without a network.
 - Verification: the new container answered over HTTPS on its private address and has a network. The data volume is shared, so the existing configuration and users are unchanged. The boot behaviour is not part of this change and is verified by the reboot test.
 - Residual risk: the cause of the lost network after a failed start is not known; CR-025 removes the known trigger, and the next reboot will show whether the symptom recurs. The previous container remains until the owner approves its removal.
+
+## Addendum (2026-12-05)
+Reboot test completed. The container manager started by itself with a network and its private-address port listening. Login to its interface after the reboot was not verified by command output.
