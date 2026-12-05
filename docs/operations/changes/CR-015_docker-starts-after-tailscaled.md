@@ -11,3 +11,6 @@
 
 ## Addendum (2026-12-04)
 The first reboot test after this change found that the workflow engine container failed to start because another container took its fixed internal address first (see CR-024). The ordering change itself held: Docker and Tailscale services, containers, listening ports and the LAN guard rules were identical before and after the reboot, except for that container. The reboot is therefore not yet fully verified.
+
+## Addendum (2026-12-04)
+The second reboot test showed that ordering Docker after the Tailscale service is not enough: the Tailscale address was not yet assigned when Docker tried to start containers published on it. See CR-025.
