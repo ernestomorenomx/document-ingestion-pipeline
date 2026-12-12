@@ -16,3 +16,6 @@ CR-022 did not change where workflows and credentials are stored. They remain in
 
 ## Addendum (2026-12-11)
 CR-027 added a consistent copy of the orchestrator database to the server backup folder and a verified copy off the server in an encrypted image. A restore from these copies on a clean host has not been tested, and the copy is manual. The status is unchanged.
+
+## Addendum (2026-12-12)
+CR-029 restored the 2026-12-11 copy in a disposable container with no network: the database opened, 8 workflows were exported and the 2 stored credentials decrypted. This shows the copy is usable. It does not close the finding: the configuration file with the key was taken from the running container, not from a backup copy, and no workflow was run in the restored instance. The status is unchanged.
