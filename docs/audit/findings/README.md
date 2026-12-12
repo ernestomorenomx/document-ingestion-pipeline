@@ -23,3 +23,5 @@ One finding per file. Statuses follow ADR-008. Later findings (BV-F-018 onward) 
 | BV-F-017 | Orchestrator state outside the database backup | Open |
 
 Earlier audit IDs are kept as aliases in each file.
+
+This table is the snapshot from 2026-11-08. The current status of every finding is in `docs/findings/README.md`, which is generated from the finding files.

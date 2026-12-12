@@ -59,7 +59,7 @@ cd /tmp && initdb -D pg_test -U brainvault --auth=trust -E UTF8 && pg_ctl -D pg_
 
 ## CI
 
-- `.github/workflows/ci.yml`: bash -n, shellcheck, gate tests, SQL migrations on PG16 service, public scan, doc lint
+- `docs/ci/ci.yml.pending`: planned workflow (bash -n, shellcheck, gate tests, SQL migrations on PG16 service, public scan, doc lint). Not active: the publishing token lacks the `workflow` scope, so `.github/` does not exist yet
 
 ## Library
 

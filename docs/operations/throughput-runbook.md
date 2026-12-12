@@ -52,3 +52,6 @@ The installer keeps the previous workflow inactive. Deactivate the new workflow 
 - Move quarantined originals out of the input folder.
 - Claim several tasks per execution with lease renewal, only if the interval floor is not enough.
 - Store OCR page counts with the document.
+
+## Addendum (2026-12-11)
+Measured at the 60 second interval: 8 synthetic documents (6 text, 2 three-page scans) finished in 488 seconds, about 59 documents per hour, one document per interval, with 0 duplicates (CR-023 addendum). One execution takes about 1 second of work, so the interval is the limit for small lots. Larger lots and real documents are still unmeasured.

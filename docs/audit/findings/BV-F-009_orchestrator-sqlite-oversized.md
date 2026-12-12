@@ -13,3 +13,6 @@
 
 ## Addendum (2026-11-29)
 CR-022 compacted the workflow engine database from 14.36 GB to 134.6 MB; the space was free pages, not live data, and live executions were about ten thousand successful ones. The status is unchanged until the file is observed over time and the original file is removed.
+
+## Addendum (2026-12-11)
+The workflow engine database file measured 134.6 MB after CR-022 and 183.4 MB on 2026-12-11, about 45 MB of growth in twelve days at one ingestion execution per minute. No retention setting was changed. The status is unchanged until the growth is observed over a longer period.

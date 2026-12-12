@@ -8,7 +8,7 @@ One finding per file. Statuses follow ADR-008. Later findings (BV-F-028 onward) 
 | BV-F-002 | READY does not mean validated; no explicit failed or quarantined state | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
 | BV-F-003 | No transactional claim; orphan processing markers | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
 | BV-F-004 | Full-table query loads all extracted text on every run | OPEN | P1 | persistence |
-| BV-F-005 | OCR capped at 20 pages and triggered only below 50 characters | OPEN | P1 | ocr |
+| BV-F-005 | OCR capped at 20 pages and triggered only below 50 characters | RESOLVED | P1 | ocr |
 | BV-F-006 | `raw_path` does not match the physical file location | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | persistence |
 | BV-F-007 | Errors not classified; no retry or per-attempt trace | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
 | BV-F-008 | Repository does not match production; unpinned images | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | ops |
@@ -16,7 +16,7 @@ One finding per file. Statuses follow ADR-008. Later findings (BV-F-028 onward) 
 | BV-F-010 | Heavy documents inside the synced vault tree | OPEN | P2 | sync |
 | BV-F-011 | Path-based identity; SHA-256 is not sufficient as logical identity | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P2 | persistence |
 | BV-F-012 | Duplicate content across locations and generations | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P2 | persistence |
-| BV-F-013 | `processing_queue` exists but is unused | OPEN | P2 | state |
+| BV-F-013 | `processing_queue` exists but is unused | RESOLVED | P2 | state |
 | BV-F-014 | No automated, verified, secondary-copy database backup | RESOLVED | P1 | ops |
 | BV-F-015 | Output name collisions on `<filename>.md` | OPEN | P2 | persistence |
 | BV-F-016 | Services published on every network interface | OPEN | P1 | ops |
