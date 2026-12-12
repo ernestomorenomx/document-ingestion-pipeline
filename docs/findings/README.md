@@ -20,7 +20,7 @@ One finding per file. Statuses follow ADR-008.
 | BV-F-014 | No automated, verified, secondary-copy database backup | RESOLVED | P1 | ops |
 | BV-F-015 | Output name collisions on `<filename>.md` | OPEN | P2 | persistence |
 | BV-F-016 | Services published on every network interface | OPEN | P1 | ops |
-| BV-F-017 | Orchestrator workflows and credentials live outside the database backup | OPEN | P1 | ops |
+| BV-F-017 | Orchestrator workflows and credentials live outside the database backup | RESOLVED | P1 | ops |
 | BV-F-018 | An empty input folder makes the file-read node fail | RESOLVED | P1 | gate |
 | BV-F-019 | File names are interpolated inside single quotes in shell commands | RESOLVED | P1 | gate |
 | BV-F-020 | The password manager's data folder was not covered by any backup | RESOLVED | P1 | ops |

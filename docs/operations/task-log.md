@@ -30,6 +30,6 @@
 | CR-026 | 2026-12-05 | Portainer recreated after it lost its network | none (found by reboot tests) | Verified (login reported by the owner) |
 | CR-027 | 2026-12-11 | Verified off-server copy of the orchestrator database and cleanup of old artifacts | BV-F-017 (partially), hygiene | Verified (restore not tested) |
 | CR-028 | 2026-12-11 | Sanitized export of the active ingestion workflow published | BV-F-008 (partially) | Verified (import into a clean instance not tested) |
-| CR-029 | 2026-12-12 | Restore test of the orchestrator database copy and removal of a stale rehearsal copy | BV-F-017 (partially), hygiene | Verified (restore with the off-server key not tested) |
+| CR-029 | 2026-12-12 | Restore test of the orchestrator database copy and removal of a stale rehearsal copy | BV-F-017, hygiene | Verified (no workflow run in the restored instance) |
 
 *Table generated from change record files in `docs/operations/changes/`.*

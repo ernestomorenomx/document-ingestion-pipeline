@@ -11,7 +11,7 @@ This repository is also an audit trail: each problem found in production is writ
 | Ingestion gate: rejects lock files, hidden and temporary files, unsafe names; an empty input folder is not an error | Deployed and verified in production (CR-003) |
 | Daily PostgreSQL backup with a tested restore and an offsite copy | Verified (CR-013, CR-014); the offsite copy is manual and was repeated in CR-027 |
 | Daily backup of the password manager's data | Verified (CR-005) |
-| Orchestrator workflows and credentials | Copied off the server by hand with checksums (CR-027); a restore from these copies is not tested (BV-F-017) |
+| Orchestrator workflows and credentials | Copied off the server by hand with checksums (CR-027); restore of the database and key decryption tested (CR-029, BV-F-017); the copy is manual |
 | Processing states, claims and retries | In production since CR-019: queue with lease, classified failures, quarantine. Concurrent executions inside the orchestrator are not tested |
 | OCR that never reports partial text as complete | Deployed (CR-020, CR-020b); the partial outcome was verified only on a rehearsal database |
 | Throughput | One document per execution, every 60 seconds (CR-023); a lot of 8 synthetic documents took 488 s |
