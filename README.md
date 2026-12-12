@@ -19,7 +19,7 @@ This repository is also an audit trail: each problem found in production is writ
 | Workflow definition in this repository | Current sanitized export (CR-028); the compose files still describe an older state |
 | Logical document identity model | Designed (ADR-002, ADR-006, ADR-011), not implemented |
 
-Known limitations of the deployed flow: the OCR branch starts only when the converter returns fewer than 50 characters, the conversion path without OCR has no page count, a corrupt file that the converter reads as plain text still ends as ready (BV-F-002), the whole-table read was replaced in CR-019 but not measured (BV-F-004), output names come from file names (BV-F-015), and one superuser database role is shared (BV-F-025). Findings BV-F-001 through BV-F-027 are documented in `docs/audit/findings/`; the current status of each is in `docs/findings/README.md`.
+Known limitations of the deployed flow: the OCR branch starts only when the converter returns fewer than 50 characters, the conversion path without OCR has no page count, a corrupt file that the converter reads as plain text still ends as ready (BV-F-002), the registration statement scans the document table on every execution because of a type mismatch, which is negligible at the current size (BV-F-028), output names come from file names (BV-F-015), and one superuser database role is shared (BV-F-025). Findings BV-F-001 through BV-F-028 are documented in `docs/audit/findings/`; the current status of each is in `docs/findings/README.md`.
 
 ## Repository layout
 
@@ -47,6 +47,10 @@ To regenerate the synthetic fixtures (Python 3, standard library only):
 Run the OCR script tests (needs Tesseract and Poppler):
 
     bash tests/ocr/ocr_v2_test.sh
+
+Measure the registration statement against a throwaway PostgreSQL server, never production (BV-F-004, BV-F-028):
+
+    PGHOST=<scratch socket folder> PGUSER=<superuser> bash tests/db/bvf004_lookup_bench.sh 1000 10000
 
 Run the known-defect test for BV-F-003:
 

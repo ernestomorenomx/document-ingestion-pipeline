@@ -1,13 +1,13 @@
-# Audit findings BV-F-001 to BV-F-027
+# Audit findings BV-F-001 to BV-F-028
 
-One finding per file. Statuses follow ADR-008. Later findings (BV-F-028 onward) are separate files in this folder.
+One finding per file. Statuses follow ADR-008.
 
 | ID | Finding | Status | Priority | Component |
 |---|---|---|---|---|
 | BV-F-001 | Office temporary files reach the document processor | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P0 | gate |
 | BV-F-002 | READY does not mean validated; no explicit failed or quarantined state | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
 | BV-F-003 | No transactional claim; orphan processing markers | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
-| BV-F-004 | Full-table query loads all extracted text on every run | OPEN | P1 | persistence |
+| BV-F-004 | Full-table query loads all extracted text on every run | RESOLVED | P1 | persistence |
 | BV-F-005 | OCR capped at 20 pages and triggered only below 50 characters | RESOLVED | P1 | ocr |
 | BV-F-006 | `raw_path` does not match the physical file location | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | persistence |
 | BV-F-007 | Errors not classified; no retry or per-attempt trace | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
@@ -31,5 +31,6 @@ One finding per file. Statuses follow ADR-008. Later findings (BV-F-028 onward) 
 | BV-F-025 | One superuser database role serves several services | OPEN | P1 | persistence |
 | BV-F-026 | The conversion service has no media codec installed | OPEN | P2 | ocr |
 | BV-F-027 | The messaging gateway database is not covered by any backup | RESOLVED | P1 | ops |
+| BV-F-028 | Candidate hash declared as text defeats the unique index lookup | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P2 | persistence |
 
 Earlier audit IDs are kept as aliases in each file.

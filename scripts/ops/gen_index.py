@@ -77,9 +77,9 @@ def main():
 
     # Generate markdown
     lines = [
-        '# Audit findings BV-F-001 to BV-F-027',
+        f"# Audit findings BV-F-{findings[0]['id']:03d} to BV-F-{findings[-1]['id']:03d}",
         '',
-        'One finding per file. Statuses follow ADR-008. Later findings (BV-F-028 onward) are separate files in this folder.',
+        'One finding per file. Statuses follow ADR-008.',
         '',
         '| ID | Finding | Status | Priority | Component |',
         '|---|---|---|---|---|',
