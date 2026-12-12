@@ -1,0 +1,664 @@
+{
+  "name": "BrainVault - Ingesta de Documentos (gate v1 + cola + reporte OCR) - cada 1 min",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        96
+      ],
+      "id": "0d3772f7-d590-40ee-8a50-53d12ed6e5eb",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "command": "=sha256sum '<HOST_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_entrada/{{ $json.fileName }}'"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        96
+      ],
+      "id": "31d7b358-f049-44f4-8024-3d04ee7a9b94",
+      "name": "Execute a command",
+      "credentials": {
+        "sshPassword": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  const stdout = items[i].json.stdout;\n  const match = stdout.trim().match(/^(\\S+)\\s+(.+)$/);\n  const hash = match[1];\n  const fullPath = match[2];\n  const filename = fullPath.split('/').pop();\n\n  if (filename.endsWith('.procesando') || filename.startsWith('.')) continue;\n\n  results.push({\n    json: {\n      filename: filename,\n      hash_sha256: hash,\n      raw_path: '/raw/2026/' + filename\n    },\n    pairedItem: i\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        96
+      ],
+      "id": "0d8f566d-5dbd-4f68-89b0-209f60205dbd",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://markitdown-api:8490/process_file",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "742d6284-24f9-4466-938e-8535818f7cd9",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ '<CONTAINER_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_entrada/' + $('Edit Fields').item.json.filename }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "71c7a1ee-ce56-48e6-8c6a-714d0485a911",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7cbd9e1-1474-4209-acd1-12728e6bb183",
+              "name": "hash_sha256",
+              "value": "={{ $json.hash_sha256 }}",
+              "type": "string"
+            },
+            {
+              "id": "13ef3957-1041-4747-a5b1-0b5a6f1a116c",
+              "name": "filename",
+              "value": "={{ $json.filename }}",
+              "type": "string"
+            },
+            {
+              "id": "0c50ec7f-1c12-4d84-8aab-fece9ec4346b",
+              "name": "raw_path",
+              "value": "={{ $json.raw_path }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        0
+      ],
+      "id": "b2e5f1a8-eacb-42ce-a0ac-99997c08e17d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO document (hash_sha256, original_name, mime_type, raw_path, content_md, status, version_lock, ocr_engine)\nVALUES ($1, $2, $3, $4, $5, classify_extraction($5, NULLIF($7::integer, -1), NULLIF($8::integer, -1), 20), 0, $6)\nON CONFLICT (hash_sha256) DO UPDATE\nSET content_md = EXCLUDED.content_md,\n    status = classify_extraction(EXCLUDED.content_md, NULLIF($7::integer, -1), NULLIF($8::integer, -1), 20),\n    version_lock = document.version_lock + 1,\n    updated_at = now(),\n    ocr_engine = EXCLUDED.ocr_engine\nRETURNING id AS document_id, original_name, content_md;",
+        "options": {
+          "queryReplacement": "={{ [$('Edit Fields').item.json.hash_sha256, $('Edit Fields').item.json.filename, $('Edit Fields').item.json.filename.endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream', $('Edit Fields').item.json.raw_path, $json.markdown, $json.ocr_engine ?? 'markitdown', $json.ocr_pages_total ?? -1, $json.ocr_pages_read ?? -1] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2320,
+        240
+      ],
+      "id": "cd078e05-49e1-4fb4-a8e3-2501dc8d88b2",
+      "name": "Execute a SQL query1",
+      "credentials": {
+        "postgres": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "89783906-55f9-4da6-824b-536a13084f27",
+              "leftValue": "={{ ($json.markdown || '').length }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1616,
+        0
+      ],
+      "id": "9ca90355-d9dc-4ae1-beff-a5e5ad2c0375",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "command": "=/usr/local/bin/brainvault-ocr.sh '<HOST_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_entrada/{{ $('Edit Fields').item.json.filename }}'"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1856,
+        -112
+      ],
+      "id": "94f01e09-15ba-4d38-8b7f-d262c12efec8",
+      "name": "Execute a command1",
+      "credentials": {
+        "sshPassword": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\nconst items = $input.all();\n\nfunction readReport(stderr) {\n  const lines = String(stderr || '').trim().split('\\n');\n  try { return JSON.parse(lines[lines.length - 1]); } catch (e) { return null; }\n}\n\nfor (let i = 0; i < items.length; i++) {\n  const ocrText = items[i].json.stdout || '';\n  const editFields = $('Edit Fields').itemMatching(i);\n  const rep = readReport(items[i].json.stderr);\n  const total = rep && Number.isInteger(rep.pages_total) ? rep.pages_total : null;\n  const read = rep && Number.isInteger(rep.pages_ocr) && Number.isInteger(rep.pages_empty) ? rep.pages_ocr + rep.pages_empty : null;\n\n  results.push({\n    json: {\n      ...editFields.json,\n      markdown: ocrText,\n      ocr_engine: 'tesseract',\n      ocr_pages_total: total,\n      ocr_pages_read: read,\n      ocr_status: rep ? rep.status : null\n    },\n    pairedItem: i\n  });\n}\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        -64
+      ],
+      "id": "a45d2243-9f93-4bf2-a610-d5d57f2e5409",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  const markdown = items[i].json.content_md || '';\n  const originalFilename = items[i].json.original_name;\n  const filename = originalFilename.replace(/\\.[^.]+$/, '.md');\n\n  results.push({\n    json: { filename, original_filename: originalFilename, document_id: items[i].json.document_id },\n    binary: {\n      data: await this.helpers.prepareBinaryData(\n        Buffer.from(markdown, 'utf-8'),\n        filename,\n        'text/markdown'\n      )\n    },\n    pairedItem: i\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        240
+      ],
+      "id": "9a4af8e7-dc9d-475f-8916-538848eda956",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=<CONTAINER_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_procesados/{{ $json.filename }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2736,
+        240
+      ],
+      "id": "81b1bf1e-e3da-4cb7-b1b0-80d8a648e18a",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "command": "=mv '<HOST_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_entrada/{{ $('Code in JavaScript3').item.json.original_filename }}' '<HOST_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_archivo/{{ $('Code in JavaScript3').item.json.original_filename }}' && rm -f '<HOST_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_entrada/{{ $('Code in JavaScript3').item.json.original_filename }}.procesando'"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        2944,
+        240
+      ],
+      "id": "72114e7c-abbe-40b2-9ac3-deadf8df4d13",
+      "name": "Execute a command2",
+      "credentials": {
+        "sshPassword": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=touch '<HOST_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_entrada/{{ $json.filename }}.procesando'"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        768,
+        0
+      ],
+      "id": "2f69de7e-250b-429f-9229-32d684a9d07c",
+      "name": "Marcar como procesando",
+      "credentials": {
+        "sshPassword": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=LC_ALL=C.UTF-8 find '<HOST_VAULT_ROOT>/<VAULT_NAME>/90_INGESTA/_entrada' -maxdepth 1 -type f ! -name '*[[:cntrl:]]*' -printf '%f\\t%s\\t%T@\\t%C@\\n'"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        96
+      ],
+      "id": "931027e7-fe44-4d92-8de2-90d7055a2ed5",
+      "name": "List input files",
+      "credentials": {
+        "sshPassword": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "id": "f2e186cf-9f7f-4ca1-a60f-f8c5e3e11791",
+      "name": "Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        96
+      ],
+      "parameters": {
+        "jsCode": "'use strict';\n// Ingestion Gate v1 (DN-004). Pure metadata decisions, no filesystem access.\n// Input: output of `find <input_dir> -maxdepth 1 -type f -printf '%f\\t%s\\t%T@\\t%C@\\n'`\n\nconst CONFIG = {\n  allowedExtensions: ['pdf', 'docx', 'epub'],\n  tempExtensions: ['tmp', 'part', 'crdownload', 'download'],\n  stabilityWindowSeconds: 60,\n};\n\nfunction extensionOf(name) {\n  const i = name.lastIndexOf('.');\n  return i > 0 ? name.slice(i + 1).toLowerCase() : '';\n}\n\nfunction decide(file, nowSec, cfg) {\n  const name = file.name;\n  const ext = extensionOf(name);\n  if (name.startsWith('.')) return 'HIDDEN';\n  if (/['\\\\\\x00-\\x1f\\x7f]/.test(name)) return 'UNSAFE_NAME';\n  if (name.startsWith('~$')) return 'OFFICE_LOCK';\n  if (name.endsWith('.procesando')) return 'MARKER';\n  if (cfg.tempExtensions.includes(ext)) return 'TEMP_EXT';\n  if (file.size === 0) return 'EMPTY';\n  if (!cfg.allowedExtensions.includes(ext)) return 'UNSUPPORTED_EXT';\n  const age = nowSec - Math.max(file.mtime, file.ctime);\n  if (!(age >= cfg.stabilityWindowSeconds)) return 'UNSTABLE';\n  return null;\n}\n\nfunction parseListing(text) {\n  return String(text || '')\n    .split('\\n')\n    .filter((l) => l.trim() !== '')\n    .map((line) => {\n      const [name, size, mtime, ctime] = line.split('\\t');\n      return { name, size: Number(size), mtime: Number(mtime), ctime: Number(ctime) };\n    });\n}\n\nfunction evaluate(files, nowSec, cfg = CONFIG) {\n  const accepted = [];\n  const rejected = [];\n  for (const f of files) {\n    const reason = decide(f, nowSec, cfg);\n    if (reason) rejected.push({ name: f.name, reason });\n    else accepted.push(f);\n  }\n  return { accepted, rejected };\n}\n\nif (typeof module !== 'undefined') {\n  module.exports = { CONFIG, evaluate, parseListing, extensionOf };\n}\n\n// n8n Code node entry (Run Once for All Items). Skipped when run under Node.\nif (typeof $input !== 'undefined') {\n  const text = $input.first().json.stdout ?? '';\n  const { accepted, rejected } = evaluate(parseListing(text), Date.now() / 1000);\n  const counts = {};\n  for (const r of rejected) counts[r.reason] = (counts[r.reason] || 0) + 1;\n  console.log(`gate: accepted=${accepted.length} rejected=${JSON.stringify(counts)}`);\n  return accepted.map((f) => ({ json: { fileName: f.name } }));\n}\n"
+      }
+    },
+    {
+      "id": "b6c35571-65b5-4a42-a82c-03cc474fe9a4",
+      "name": "Registrar y encolar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -32,
+        96
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH cand AS (\n  SELECT * FROM jsonb_to_recordset($1::jsonb)\n    AS c(hash_sha256 text, filename text, raw_path text, mime_type text)\n), reg AS (\n  INSERT INTO document (hash_sha256, original_name, mime_type, raw_path, status, version_lock)\n  SELECT hash_sha256, filename, mime_type, raw_path, 'pending', 0 FROM cand\n  ON CONFLICT (hash_sha256) DO NOTHING\n  RETURNING id\n), sweep AS (\n  UPDATE document d\n     SET status = 'quarantine', updated_at = now(), version_lock = d.version_lock + 1\n   WHERE d.status = 'pending'\n     AND EXISTS (SELECT 1 FROM processing_queue q\n                  WHERE q.document_id = d.id AND q.task_type = 'ingest' AND q.status = 'quarantine')\n  RETURNING d.id\n), todo AS (\n  SELECT id FROM reg\n  UNION\n  SELECT d.id FROM document d JOIN cand c ON c.hash_sha256 = d.hash_sha256\n   WHERE (d.status = 'pending' OR (d.status <> 'quarantine' AND coalesce(d.content_md, '') = ''))\n     AND NOT EXISTS (SELECT 1 FROM processing_queue q\n                      WHERE q.document_id = d.id AND q.task_type = 'ingest' AND q.status = 'quarantine')\n)\nSELECT (SELECT count(*) FROM reg) AS registered,\n       (SELECT count(*) FROM sweep) AS quarantined,\n       count(enqueue_task(id, 'ingest')) AS enqueued\n  FROM todo;",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($input.all().map(i => ({ hash_sha256: i.json.hash_sha256, filename: i.json.filename, raw_path: i.json.raw_path, mime_type: i.json.filename.endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream' })))] }}",
+          "queryBatching": "single"
+        }
+      },
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "f20f7239-3ac8-4e6e-93b5-03f1185c22d2",
+      "name": "Reclamar tareas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        208,
+        96
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT t.id AS task_id, d.id AS document_id, d.hash_sha256,\n       d.original_name AS filename, d.raw_path\n  FROM claim_task($1, 1800) AS t\n  JOIN document d ON d.id = t.document_id;",
+        "options": {
+          "queryReplacement": "={{ ['ingest-' + ($execution.id ?? 'manual')] }}",
+          "queryBatching": "single"
+        }
+      },
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "ba454275-d72c-4d73-9bfa-19366a13ba55",
+      "name": "Completar tarea",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3184,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT complete_task(q.id, $2) AS completed\n  FROM processing_queue q\n WHERE q.document_id = $1::uuid AND q.task_type = 'ingest'\n   AND q.status = 'processing' AND q.locked_by = $2;",
+        "options": {
+          "queryReplacement": "={{ [$('Code in JavaScript3').item.json.document_id, 'ingest-' + ($execution.id ?? 'manual')] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "id": "0934163a-54e6-43da-ab45-c6b0f2ca329c",
+      "name": "Clasificar error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const e = items[i].json.error || {};\n  const code = String(e.code || '');\n  const status = Number(e.httpCode || e.statusCode || e.status || 0);\n  const msg = String(e.message || e.description || items[i].json.message || 'unknown error').slice(0, 300);\n  let cls = 'UNKNOWN';\n  if (['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN'].includes(code) || [502, 503, 504].includes(status)) cls = 'TRANSIENT';\n  else if (status >= 400 && status < 500) cls = 'DETERMINISTIC';\n  let documentId = null;\n  try { documentId = $('Edit Fields').itemMatching(i).json.document_id || null; } catch (err) { documentId = null; }\n  out.push({ json: { document_id: documentId, error_class: cls, error_message: msg }, pairedItem: i });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "06eec913-0ba5-4637-91ae-25cb029ee212",
+      "name": "Fallar tarea",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1616,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT fail_task(q.id, $2, $3, $4) AS new_status\n  FROM processing_queue q\n WHERE q.document_id = $1::uuid AND q.task_type = 'ingest'\n   AND q.status = 'processing' AND q.locked_by = $2;",
+        "options": {
+          "queryReplacement": "={{ [$json.document_id, 'ingest-' + ($execution.id ?? 'manual'), $json.error_class, $json.error_message] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "List input files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a command": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Registrar y encolar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Marcar como procesando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clasificar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Execute a command1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a command1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Execute a command2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar como procesando": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List input files": {
+      "main": [
+        [
+          {
+            "node": "Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate": {
+      "main": [
+        [
+          {
+            "node": "Execute a command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar y encolar": {
+      "main": [
+        [
+          {
+            "node": "Reclamar tareas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reclamar tareas": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar error": {
+      "main": [
+        [
+          {
+            "node": "Fallar tarea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a command2": {
+      "main": [
+        [
+          {
+            "node": "Completar tarea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

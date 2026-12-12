@@ -22,7 +22,7 @@ Known limitations of the deployed flow: OCR stops at 20 pages (BV-F-005), the du
 | Path | What it holds |
 | --- | --- |
 | `n8n/gate/gate.js` | The ingestion gate, pasted into an n8n Code node |
-| `n8n/flows/` | Sanitized workflow exports: the original flow and the one with the gate |
+| `n8n/flows/` | Sanitized workflow exports: the original flow, the one with the gate and the current one with the queue and OCR report |
 | `deploy/production.compose.yml` | Describes the deployed stack with pinned image versions. The running containers were not created from it |
 | `docker-compose.yml` | An early reference stack. It does not match the deployment: different images, a different n8n storage and no file-sync service |
 | `sql/` | The schema taken from production, and the archived prototype |

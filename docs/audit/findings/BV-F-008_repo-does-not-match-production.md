@@ -10,3 +10,6 @@
 - Decision: archive the prototype schema, commit a schema-only baseline taken from production, and document the deployed stack in a descriptive production compose with pinned versions.
 - Change record: partial repository-side work recorded in the Task log; the sanitized workflow export and README note are still pending.
 - Verification (required to close): a checkout reproduces the documented stack and the schema baseline applies cleanly to an empty database.
+
+## Addendum (2026-12-11)
+CR-028 published a sanitized export of the active ingestion workflow. The compose file and the README status table still do not match production, so the status is unchanged.
