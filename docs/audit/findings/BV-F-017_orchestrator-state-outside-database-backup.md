@@ -13,3 +13,6 @@
 
 ## Addendum (2026-11-29)
 CR-022 did not change where workflows and credentials are stored. They remain in the engine database file, which is not part of the relational database backup. The status is unchanged.
+
+## Addendum (2026-12-11)
+CR-027 added a consistent copy of the orchestrator database to the server backup folder and a verified copy off the server in an encrypted image. A restore from these copies on a clean host has not been tested, and the copy is manual. The status is unchanged.
