@@ -1,0 +1,7 @@
+# BV-F-029: check the ingestion workflow and the queue, notify on trouble
+[Unit]
+Description=BrainVault ingestion watchdog
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/brainvault-watch.sh
