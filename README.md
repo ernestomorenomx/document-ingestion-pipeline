@@ -15,11 +15,12 @@ This repository is also an audit trail: each problem found in production is writ
 | Processing states, claims and retries | In production since CR-019: queue with lease, classified failures, quarantine. Concurrent executions inside the orchestrator are not tested |
 | OCR that never reports partial text as complete | Deployed (CR-020, CR-020b); the partial outcome was verified only on a rehearsal database |
 | Throughput | One document per execution, every 60 seconds (CR-023); a lot of 8 synthetic documents took 488 s |
-| Clean restart after a server reboot | Verified by four reboot tests (CR-015, CR-024, CR-025, CR-026) |
+| Clean restart after a server reboot | Verified by four reboot tests with the private network up (CR-015, CR-024, CR-025, CR-026); a boot with it logged out left the orchestrator and the container manager stopped and needed manual repair (CR-030, BV-F-030) |
+| Alerts when ingestion fails | None; a 16-hour outage went unnoticed (BV-F-029) |
 | Workflow definition in this repository | Current sanitized export (CR-028); the compose files still describe an older state |
 | Logical document identity model | Designed (ADR-002, ADR-006, ADR-011), not implemented |
 
-Known limitations of the deployed flow: the OCR branch starts only when the converter returns fewer than 50 characters, the conversion path without OCR has no page count, a corrupt file that the converter reads as plain text still ends as ready (BV-F-002), the registration statement scans the document table on every execution because of a type mismatch, which is negligible at the current size (BV-F-028), output names come from file names (BV-F-015), and one superuser database role is shared (BV-F-025). Findings BV-F-001 through BV-F-028 are documented in `docs/audit/findings/`; the current status of each is in `docs/findings/README.md`.
+Known limitations of the deployed flow: the OCR branch starts only when the converter returns fewer than 50 characters, the conversion path without OCR has no page count, a corrupt file that the converter reads as plain text still ends as ready (BV-F-002), the registration statement scans the document table on every execution because of a type mismatch, which is negligible at the current size (BV-F-028), output names come from file names (BV-F-015), and one superuser database role is shared (BV-F-025). Findings BV-F-001 through BV-F-030 are documented in `docs/audit/findings/`; the current status of each is in `docs/findings/README.md`.
 
 ## Repository layout
 

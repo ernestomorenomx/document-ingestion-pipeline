@@ -1,4 +1,4 @@
-# Audit findings BV-F-001 to BV-F-028
+# Audit findings BV-F-001 to BV-F-030
 
 One finding per file. Statuses follow ADR-008.
 
@@ -32,5 +32,7 @@ One finding per file. Statuses follow ADR-008.
 | BV-F-026 | The conversion service has no media codec installed | OPEN | P2 | ocr |
 | BV-F-027 | The messaging gateway database is not covered by any backup | RESOLVED | P1 | ops |
 | BV-F-028 | Candidate hash declared as text defeats the unique index lookup | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P2 | persistence |
+| BV-F-029 | No alert when the ingestion workflow fails repeatedly | OPEN | P1 | ops |
+| BV-F-030 | Containers published on the private address fail at boot and lose their network attachments | OPEN | P2 | ops |
 
 Earlier audit IDs are kept as aliases in each file.
