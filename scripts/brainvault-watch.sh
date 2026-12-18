@@ -3,10 +3,11 @@
 # or a queue task is stuck. A systemd timer runs it every 5 minutes as root.
 # Settings come from ${BV_WATCH_ENV:-/etc/brainvault/watch.env}:
 #   NTFY_TOPIC, WF_ID (ingestion workflow id), N8N_DB (path of the orchestrator SQLite file): required
+#   HC_URL (optional): outside dead-man's-switch address, pinged on every run; the outside service alerts when pings stop
 #   NTFY_SERVER (default https://ntfy.sh), PG (default postgres-brainvault), STATE_DIR (default /var/lib/brainvault-watch)
 # Usage: brainvault-watch.sh [--test]   --test sends one test message.
 # Testing: BV_WATCH_DRY=1 prints the message instead of sending it.
-# shortcut: only alerts, does not restart anything; a stopped server is not seen from here (needs an outside check).
+# shortcut: only alerts, does not restart anything; a stopped server is seen only through the HC_URL ping stopping.
 set -u
 ENVF=${BV_WATCH_ENV:-/etc/brainvault/watch.env}
 [ -f "$ENVF" ] && . "$ENVF"
@@ -67,4 +68,10 @@ elif [ "$OLD" = BAD ]; then
   send "BrainVault recovered" "ingestion and queue look healthy again" default && echo "OK $NOW" > "$STATE/state"
 else
   echo "OK $NOW" > "$STATE/state"
+fi
+
+# Outside check: ping every run, whatever the state; silence tells the outside service the server or its network is down.
+if [ -n "${HC_URL:-}" ]; then
+  if [ -n "${BV_WATCH_DRY:-}" ]; then echo "PING"
+  else curl -fsS -m 10 --retry 2 -o /dev/null "$HC_URL" || logger -t brainvault-watch "outside ping failed"; fi
 fi

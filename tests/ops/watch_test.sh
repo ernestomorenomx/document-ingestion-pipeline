@@ -32,6 +32,12 @@ ck "stale execution alerts" "$(run | grep -c 'no ingestion execution for')" 1
 mk 30 success; run >/dev/null
 echo 2 > "$W/stuck"
 ck "stuck tasks alert" "$(run | grep -c 'queue task')" 1
+mk 30 success; echo 0 > "$W/stuck"
+ck "no outside ping without HC_URL" "$(run | grep -c PING)" 0
+echo "HC_URL=https://example.invalid/x" >> "$W/env"
+ck "outside ping on a healthy run" "$(run | grep -c PING)" 1
+mk 30 error error error error error error
+ck "outside ping also when failing" "$(run | grep -c PING)" 1
 rm -f "$W/stuck"; rm -f "$W/n8n.sqlite"; rm -rf "$W/state"
 ck "unreadable history alerts" "$(run | grep -c 'cannot read the orchestrator history')" 1
 exit $fail
