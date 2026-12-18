@@ -16,7 +16,7 @@ This repository is also an audit trail: each problem found in production is writ
 | OCR that never reports partial text as complete | Deployed (CR-020, CR-020b); the partial outcome was verified only on a rehearsal database |
 | Throughput | One document per execution, every 60 seconds (CR-023); a lot of 8 synthetic documents took 488 s |
 | Clean restart after a server reboot | Verified by four reboot tests with the private network up (CR-015, CR-024, CR-025, CR-026); a boot with it logged out left the orchestrator and the container manager stopped and needed manual repair (CR-030, BV-F-030) |
-| Alerts when ingestion fails | None; a 16-hour outage went unnoticed (BV-F-029) |
+| Alerts when ingestion fails | Phone notification from a timer on the server, every 5 minutes (CR-031, BV-F-029); it does not cover a server that is fully off |
 | Workflow definition in this repository | Current sanitized export (CR-028); the compose files still describe an older state |
 | Logical document identity model | Designed (ADR-002, ADR-006, ADR-011), not implemented |
 

@@ -32,5 +32,6 @@
 | CR-028 | 2026-12-11 | Sanitized export of the active ingestion workflow published | BV-F-008 (partially) | Verified (import into a clean instance not tested) |
 | CR-029 | 2026-12-12 | Restore test of the orchestrator database copy and removal of a stale rehearsal copy | BV-F-017, hygiene | Verified (no workflow run in the restored instance) |
 | CR-030 | 2026-12-14 | Recovery after the private network login expired | BV-F-029, BV-F-030 (both open) | Verified (container manager still without a network) |
+| CR-031 | 2026-12-16 | Ingestion watchdog installed and container manager recreated | BV-F-029 (architecture resolved), BV-F-030 (still open) | Verified (watchdog ran 2 days; outside check pending) |
 
 *Table generated from change record files in `docs/operations/changes/`.*
