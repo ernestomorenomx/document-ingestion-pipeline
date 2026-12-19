@@ -4,6 +4,7 @@
 # Settings come from ${BV_WATCH_ENV:-/etc/brainvault/watch.env}:
 #   NTFY_TOPIC, WF_ID (ingestion workflow id), N8N_DB (path of the orchestrator SQLite file): required
 #   HC_URL (optional): outside dead-man's-switch address, pinged on every run; the outside service alerts when pings stop
+#   EXPECT (optional): space-separated container:network pairs, e.g. "n8n:brainvault-net"; alerts when a container is not running or not on that network (BV-F-030)
 #   NTFY_SERVER (default https://ntfy.sh), PG (default postgres-brainvault), STATE_DIR (default /var/lib/brainvault-watch)
 # Usage: brainvault-watch.sh [--test]   --test sends one test message.
 # Testing: BV_WATCH_DRY=1 prints the message instead of sending it.
@@ -54,6 +55,13 @@ case "$STUCK" in
   0) ;;
   *) REASONS="$REASONS $STUCK queue task(s) stuck;";;
 esac
+
+for pair in ${EXPECT:-}; do
+  c=${pair%%:*}; nt=${pair#*:}
+  NETS=$(docker inspect -f '{{if .State.Running}}up{{range $k,$v := .NetworkSettings.Networks}} {{$k}}{{end}}{{end}}' "$c" 2>/dev/null </dev/null)
+  if [ -z "$NETS" ]; then REASONS="$REASONS $c is not running;"
+  else case " $NETS " in *" $nt "*) ;; *) REASONS="$REASONS $c is not on network $nt;";; esac; fi
+done
 
 NEW=OK; [ -n "$REASONS" ] && NEW=BAD
 OLD=OK; LAST=0; [ -f "$STATE/state" ] && read -r OLD LAST < "$STATE/state"

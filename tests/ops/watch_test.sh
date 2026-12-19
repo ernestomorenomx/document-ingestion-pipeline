@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.." || exit 1
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir "$W/bin"; export BV_WATCH_DRY=1 BV_WATCH_ENV="$W/env" STATE_DIR="$W/state" PATH="$W/bin:$PATH"
 printf 'NTFY_TOPIC=t\nWF_ID=wf1\nN8N_DB=%s/n8n.sqlite\n' "$W" > "$W/env"
-printf '#!/bin/sh\ncat "%s/stuck" 2>/dev/null || echo 0\n' "$W" > "$W/bin/docker"; chmod +x "$W/bin/docker"
+printf '#!/bin/sh\nif [ "$1" = inspect ]; then cat "%s/insp" 2>/dev/null; else cat "%s/stuck" 2>/dev/null || echo 0; fi\n' "$W" "$W" > "$W/bin/docker"; chmod +x "$W/bin/docker"
 printf '#!/bin/sh\nexit 0\n' > "$W/bin/logger"; chmod +x "$W/bin/logger"
 mk(){ python3 -I - "$W/n8n.sqlite" "$@" <<'PY'
 import sqlite3, sys
@@ -38,6 +38,13 @@ echo "HC_URL=https://example.invalid/x" >> "$W/env"
 ck "outside ping on a healthy run" "$(run | grep -c PING)" 1
 mk 30 error error error error error error
 ck "outside ping also when failing" "$(run | grep -c PING)" 1
-rm -f "$W/stuck"; rm -f "$W/n8n.sqlite"; rm -rf "$W/state"
+rm -f "$W/stuck"; mk 30 success; echo "EXPECT=\"n8n:brainvault-net\"" >> "$W/env"
+echo "up bridge brainvault-net" > "$W/insp"; rm -rf "$W/state"
+ck "container on its network is silent" "$(run | grep -c 'ALERT')" 0
+echo "up bridge" > "$W/insp"
+ck "container off its network alerts" "$(run | grep -c 'not on network brainvault-net')" 1
+: > "$W/insp"; rm -rf "$W/state"
+ck "stopped container alerts" "$(run | grep -c 'n8n is not running')" 1
+rm -f "$W/insp"; rm -f "$W/n8n.sqlite"; rm -rf "$W/state"
 ck "unreadable history alerts" "$(run | grep -c 'cannot read the orchestrator history')" 1
 exit $fail
