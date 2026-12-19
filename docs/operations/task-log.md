@@ -33,5 +33,6 @@
 | CR-029 | 2026-12-12 | Restore test of the orchestrator database copy and removal of a stale rehearsal copy | BV-F-017, hygiene | Verified (no workflow run in the restored instance) |
 | CR-030 | 2026-12-14 | Recovery after the private network login expired | BV-F-029, BV-F-030 (both open) | Verified (container manager still without a network) |
 | CR-031 | 2026-12-16 | Ingestion watchdog installed and container manager recreated | BV-F-029 (architecture resolved), BV-F-030 (still open) | Verified (watchdog ran 2 days; outside check pending) |
+| CR-032 | 2026-12-18 | Registration statement declares the candidate hash as char(64) | BV-F-028 | Verified (load test with 3 text documents, no duplicates; speed measured only on a throwaway server) |
 
 *Table generated from change record files in `docs/operations/changes/`.*

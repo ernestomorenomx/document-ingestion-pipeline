@@ -1,0 +1,10 @@
+# CR-032: registration statement declares the candidate hash as char(64)
+
+- Date: 2026-12-18, server local time
+- Findings addressed: BV-F-028 (closed as RESOLVED)
+- Approved by: owner, typed approval phrases at the script prompts: backup of the workflow, then the load test
+- Backup taken: the active ingestion workflow was exported from the orchestrator and stored with owner-only permissions on the server before the edit (script output: 21 nodes, workflow active, node found, old declaration present once). The load test script took its own database dump before running.
+- Change: in the node "Registrar y encolar" of the active ingestion workflow, the record definition of the candidate list changed from `hash_sha256 text` to `hash_sha256 char(64)`. Nothing else in the statement changed and no schema changed. The edit was made by hand in the orchestrator editor and saved with the workflow left active. The repository export (`n8n/flows/document_ingestion_v3_queue_ocr_report.json`) received the same one-word edit; it was not re-exported, so it matches production only for this node and was not diffed against a fresh export.
+- Rollback: restore the previous declaration in the same node (or import the stored workflow export from the server backup folder) and save. The load test of this change shows no sign that a rollback is needed.
+- Verification: observed in pasted output. A second export taken after the edit shows 21 nodes, workflow active, node found, the old declaration present 0 times and the new one once. A load test through the real workflow with 3 synthetic text documents ended with `ok=3 done=3 total=3 elapsed=223 duplicates=0`, and the script removed its rows and files. The index use itself was measured earlier on a throwaway server with 300000 rows (BV-F-028 evidence), not in production, where the tables are too small for the planner to prefer the index.
+- Residual risk: the benchmark was not repeated in production, and the load test used text documents only, so the OCR branch was not exercised by this change. The repository export may differ from production in other nodes until the next full export.
