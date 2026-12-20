@@ -4,7 +4,7 @@ One finding per file. Statuses follow ADR-008.
 
 | ID | Finding | Status | Priority | Component |
 |---|---|---|---|---|
-| BV-F-001 | Office temporary files reach the document processor | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P0 | gate |
+| BV-F-001 | Office temporary files reach the document processor | RESOLVED | P0 | gate |
 | BV-F-002 | READY does not mean validated; no explicit failed or quarantined state | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
 | BV-F-003 | No transactional claim; orphan processing markers | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
 | BV-F-004 | Full-table query loads all extracted text on every run | RESOLVED | P1 | persistence |

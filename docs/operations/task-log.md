@@ -35,5 +35,6 @@
 | CR-031 | 2026-12-16 | Ingestion watchdog installed and container manager recreated | BV-F-029 (architecture resolved), BV-F-030 (still open) | Verified (watchdog ran 2 days; outside check pending) |
 | CR-032 | 2026-12-18 | Registration statement declares the candidate hash as char(64) | BV-F-028 | Verified (load test with 3 text documents, no duplicates; speed measured only on a throwaway server) |
 | CR-033 | 2026-12-18 | Outside ping and container network check added to the watchdog | BV-F-029, BV-F-030 (both still open) | Verified (outside alert not yet shown to arrive; network check tested on a simulated docker only) |
+| CR-034 | 2026-12-19 | Live check that the gate skips Office lock files | BV-F-001 | Verified (rejection reason not observed live; offline tests cover it) |
 
 *Table generated from change record files in `docs/operations/changes/`.*
