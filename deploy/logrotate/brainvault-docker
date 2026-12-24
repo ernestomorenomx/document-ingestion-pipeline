@@ -1,0 +1,10 @@
+# Rotates every container log of the json-file driver once it passes 100 MB (BV-F-031).
+# copytruncate: no container restart; a few lines written during the copy can be lost.
+/var/lib/docker/containers/*/*-json.log {
+    size 100M
+    rotate 3
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

@@ -1,4 +1,4 @@
-# Audit findings BV-F-001 to BV-F-030
+# Audit findings BV-F-001 to BV-F-031
 
 One finding per file. Statuses follow ADR-008.
 
@@ -12,7 +12,7 @@ One finding per file. Statuses follow ADR-008.
 | BV-F-006 | `raw_path` does not match the physical file location | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | persistence |
 | BV-F-007 | Errors not classified; no retry or per-attempt trace | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | state |
 | BV-F-008 | Repository does not match production; unpinned images | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P1 | ops |
-| BV-F-009 | Orchestrator SQLite database is oversized with no retention policy | OPEN | P1 | ops |
+| BV-F-009 | Orchestrator SQLite database is oversized with no retention policy | RESOLVED | P1 | ops |
 | BV-F-010 | Heavy documents inside the synced vault tree | OPEN | P2 | sync |
 | BV-F-011 | Path-based identity; SHA-256 is not sufficient as logical identity | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P2 | persistence |
 | BV-F-012 | Duplicate content across locations and generations | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P2 | persistence |
@@ -34,5 +34,6 @@ One finding per file. Statuses follow ADR-008.
 | BV-F-028 | Candidate hash declared as text defeats the unique index lookup | RESOLVED | P2 | persistence |
 | BV-F-029 | No alert when the ingestion workflow fails repeatedly | RESOLVED | P1 | ops |
 | BV-F-030 | Containers published on the private address fail at boot and lose their network attachments | OPEN | P2 | ops |
+| BV-F-031 | Container logs have no size limit | ARCHITECTURE RESOLVED / IMPLEMENTATION PENDING | P2 | ops |
 
 Earlier audit IDs are kept as aliases in each file.

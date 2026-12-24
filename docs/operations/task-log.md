@@ -36,5 +36,6 @@
 | CR-032 | 2026-12-18 | Registration statement declares the candidate hash as char(64) | BV-F-028 | Verified (load test with 3 text documents, no duplicates; speed measured only on a throwaway server) |
 | CR-033 | 2026-12-18 | Outside ping and container network check added to the watchdog | BV-F-029 (resolved), BV-F-030 (still open) | Verified (outside DOWN and UP emails received in a drill on 2026-12-19; network check tested on a simulated docker only) |
 | CR-034 | 2026-12-19 | Live check that the gate skips Office lock files | BV-F-001 | Verified (rejection reason not observed live; offline tests cover it) |
+| CR-035 | 2026-12-19 | Container log rotation rule and measurement of the orchestrator database | BV-F-031 (new, implementation pending), BV-F-009 (resolved) | Verified (daily timer run not yet observed) |
 
 *Table generated from change record files in `docs/operations/changes/`.*
